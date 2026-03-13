@@ -131,6 +131,11 @@ pub enum SkillCooldown {
     },
 }
 
+pub const CONTINUOUS_ATTACK: i32 = 0;
+pub const WEAPON_ATTACK: i32 = 1;
+pub const MAGIC_ATTACK: i32 = 2;
+pub const NATURAL_MAGIC: i32 = 3;
+
 #[derive(Copy, Clone, Debug)]
 pub struct SkillCastingEffect {
     pub effect_file_id: EffectFileId,

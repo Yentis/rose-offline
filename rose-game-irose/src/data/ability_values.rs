@@ -7,7 +7,7 @@ use std::{num::NonZeroU32, sync::Arc};
 use rose_data::{
     AbilityType, AmmoIndex, EquipmentIndex, EquipmentItem, Item, ItemClass, ItemDatabase,
     ItemReference, ItemType, ItemWeaponType, NpcDatabase, NpcId, SkillAddAbility, SkillData,
-    SkillDatabase, VehiclePartIndex,
+    SkillDatabase, VehiclePartIndex, MAGIC_ATTACK, NATURAL_MAGIC, WEAPON_ATTACK,
 };
 use rose_game_common::{
     components::{
@@ -403,7 +403,7 @@ impl AbilityValueCalculator for AbilityValuesData {
     ) -> Damage {
         let mut rng = rand::thread_rng();
         let mut damage = match skill_data.damage_type {
-            1 => {
+            WEAPON_ATTACK => {
                 let success = ((attacker.get_level() + 20) - defender.get_level()
                     + rng.gen_range(1..=60)) as f32
                     * (attacker.get_hit() as f32 - defender.get_avoid() as f32 * 0.6
@@ -455,7 +455,7 @@ impl AbilityValueCalculator for AbilityValuesData {
                         + 20.0
                 }
             }
-            2 => {
+            MAGIC_ATTACK => {
                 let success = ((attacker.get_level() + 30) - defender.get_level()
                     + rng.gen_range(1..=50)) as f32
                     * (attacker.get_hit() as f32 - defender.get_avoid() as f32 * 0.56
@@ -515,7 +515,7 @@ impl AbilityValueCalculator for AbilityValuesData {
                         + 20.0
                 }
             }
-            3 => {
+            NATURAL_MAGIC => {
                 let success = ((attacker.get_level() + 10) - defender.get_level()
                     + rng.gen_range(1..=80)) as f32
                     * (attacker.get_hit() as f32 - defender.get_avoid() as f32 * 0.5

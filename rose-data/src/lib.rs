@@ -115,7 +115,7 @@ pub use quest_database::{QuestData, QuestDatabase, QuestTrigger, QuestTriggerHas
 pub use skill_database::{
     SkillActionMode, SkillAddAbility, SkillBasicCommand, SkillCastingEffect, SkillCooldown,
     SkillCooldownGroup, SkillData, SkillDatabase, SkillId, SkillPageType, SkillTargetFilter,
-    SkillType,
+    SkillType, CONTINUOUS_ATTACK, MAGIC_ATTACK, NATURAL_MAGIC, WEAPON_ATTACK,
 };
 pub use skybox_database::{SkyboxData, SkyboxDatabase, SkyboxId, SkyboxState};
 pub use sound_database::{SoundData, SoundDatabase, SoundId};
