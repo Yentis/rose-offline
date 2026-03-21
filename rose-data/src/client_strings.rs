@@ -80,5 +80,7 @@ pub struct ClientStrings {
     pub clan_create_error_slogan: &'static str,
     pub clan_error_permission: &'static str,
 
+    pub quest_delete_confirm: &'static str,
+
     pub _string_database: Arc<StringDatabase>,
 }
