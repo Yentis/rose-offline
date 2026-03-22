@@ -563,7 +563,7 @@ impl AbilityValueCalculator for AbilityValuesData {
                         + 20.0
                 }
             }
-            _ => {
+            SkillDamageType::ContinuousAttack => {
                 let success = ((attacker.get_level() + 8) - defender.get_level()
                     + rng.gen_range(1..=80)) as f32
                     * (attacker.get_hit() as f32 - defender.get_avoid() as f32 * 0.6
