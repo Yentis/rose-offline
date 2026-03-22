@@ -123,18 +123,6 @@ pub trait AbilityValueCalculator {
         town_rate: i32,
     ) -> Option<i32>;
 
-    fn calculate_passive_recover_hp(
-        &self,
-        ability_values: &AbilityValues,
-        recovery_state: PassiveRecoveryState,
-    ) -> i32;
-
-    fn calculate_passive_recover_mp(
-        &self,
-        ability_values: &AbilityValues,
-        recovery_state: PassiveRecoveryState,
-    ) -> i32;
-
     fn calculate_decrease_weapon_life(
         &self,
         is_driving: bool,

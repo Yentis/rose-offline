@@ -7,10 +7,7 @@ use bevy::{
 };
 use rose_game_common::data::PassiveRecoveryState;
 
-use crate::game::{
-    components::{AbilityValues, Command, Dead, HealthPoints, ManaPoints, PassiveRecoveryTime},
-    GameData,
-};
+use crate::game::components::{AbilityValues, Command, Dead, HealthPoints, ManaPoints, PassiveRecoveryTime};
 
 const RECOVERY_INTERVAL: Duration = Duration::from_secs(4);
 
@@ -25,7 +22,6 @@ pub fn passive_recovery_system(
         ),
         Without<Dead>,
     >,
-    game_data: Res<GameData>,
     time: Res<Time>,
 ) {
     for (mut passive_recovery_time, ability_values, command, mut health_points, mut mana_points) in
@@ -52,12 +48,8 @@ pub fn passive_recovery_system(
                 PassiveRecoveryState::Normal
             };
 
-            let recover_hp = game_data
-                .ability_value_calculator
-                .calculate_passive_recover_hp(ability_values, recovery_state);
-            let recover_mp = game_data
-                .ability_value_calculator
-                .calculate_passive_recover_mp(ability_values, recovery_state);
+            let recover_hp = ability_values.get_health_recovery(recovery_state);
+            let recover_mp = ability_values.get_mana_recovery(recovery_state);
 
             health_points.hp = i32::min(
                 health_points.hp + recover_hp,

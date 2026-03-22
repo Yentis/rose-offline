@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use std::{num::NonZeroUsize, sync::Arc, time::Duration};
 
 use crate::{
-    AbilityType, DataDecoder, EffectFileId, EffectId, JobClassId, SkillId, SoundId, StatusEffectId,
-    StringDatabase, VehiclePartIndex,
+    AbilityType, DataDecoder, EffectFileId, EffectId, JobClassId, SkillId, SoundId,
+    StatusEffectId, StringDatabase, VehiclePartIndex,
 };
 
 #[derive(Copy, Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]

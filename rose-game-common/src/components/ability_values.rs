@@ -1,8 +1,11 @@
 use bevy::{ecs::prelude::Component, reflect::Reflect};
-
+use rand::Rng;
 use rose_data::StatusEffectType;
 
-use crate::components::{MoveMode, StatusEffects};
+use crate::{
+    components::{MoveMode, StatusEffects},
+    data::PassiveRecoveryState,
+};
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Reflect)]
 pub enum DamageCategory {
@@ -180,8 +183,34 @@ impl AbilityValues {
         self.sense
     }
 
+    pub fn get_health_recovery(&self, recovery_state: PassiveRecoveryState) -> i32 {
+        match recovery_state {
+            PassiveRecoveryState::Normal => {
+                ((self.get_additional_health_recovery() as f32
+                    + (self.get_concentration() as f32 + 40.0) / 6.0)
+                    / 6.0) as i32
+            }
+            PassiveRecoveryState::Sitting => {
+                (self.get_additional_health_recovery() as f32
+                    + ((((self.get_concentration() as f32 + 30.0) / 8.0) * 23.0) / 10.0))
+                    as i32
+            }
+        }
+    }
+
     pub fn get_additional_health_recovery(&self) -> i32 {
         self.additional_health_recovery
+    }
+
+    pub fn get_mana_recovery(&self, recovery_state: PassiveRecoveryState) -> i32 {
+        match recovery_state {
+            PassiveRecoveryState::Normal => 0,
+            PassiveRecoveryState::Sitting => {
+                (self.get_additional_mana_recovery() as f32
+                    + ((((self.get_concentration() as f32 + 20.0) / 10.0) * 20.0) / 7.0))
+                    as i32
+            }
+        }
     }
 
     pub fn get_additional_mana_recovery(&self) -> i32 {
@@ -210,6 +239,47 @@ impl AbilityValues {
 
     pub fn get_drop_rate(&self) -> i32 {
         self.drop_rate
+    }
+
+    pub fn get_drop_gem(&self, npc_level: i32, npc_drop_item_rate: i32, rng: Option<i32>) -> u16 {
+        let item_op_rng = if let Some(rng) = rng {
+            rng
+        } else {
+            let mut rng = rand::thread_rng();
+            rng.gen_range(1..=100)
+        };
+
+        let item_op = (((npc_level as f32 * 0.4) as i32 + (npc_drop_item_rate - 35) * 4 + 80
+            - item_op_rng
+            + self.get_charm())
+            * 24
+            / (item_op_rng + 13))
+            - 100;
+
+        if item_op > 0 {
+            return if npc_level < 230 {
+                (item_op % (npc_level + 70)) as u16
+            } else {
+                (item_op % 301) as u16
+            };
+        }
+
+        0
+    }
+
+    pub fn get_drop_grade(&self, npc_level: i32, npc_drop_item_rate: i32, rng: Option<i32>) -> f32 {
+        let item_grade_rng = if let Some(rng) = rng {
+            rng
+        } else {
+            let mut rng = rand::thread_rng();
+            rng.gen_range(1..=100)
+        };
+
+        ((((npc_drop_item_rate - 5) * 3 + 150 - (npc_level as f32 * 1.5) as i32 - item_grade_rng
+            + self.get_charm()) as f32
+            * 0.4)
+            / (item_grade_rng + 30) as f32)
+            - 1.0
     }
 
     pub fn max_weight(&self) -> i32 {

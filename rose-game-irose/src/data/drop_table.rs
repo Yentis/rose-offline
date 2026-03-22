@@ -5,7 +5,7 @@ use std::sync::Arc;
 use rose_data::{EquipmentItem, ItemDatabase, ItemType, NpcDatabase, NpcId, StackableItem, ZoneId};
 use rose_data_irose::decode_item_base1000;
 use rose_game_common::{
-    components::{DroppedItem, Money},
+    components::{AbilityValues, DroppedItem, Money},
     data::DropTable,
 };
 
@@ -17,13 +17,11 @@ pub struct DropTableData {
     drop_table: Vec<i32>,
 }
 
-impl DropTableData {
-    fn lookup_drop(&self, row: usize, column: usize) -> Option<i32> {
-        self.drop_table.get(row * self.columns + column).cloned()
-    }
-}
-
 impl DropTable for DropTableData {
+    fn get_columns(&self) -> usize {
+        self.columns
+    }
+
     fn get_drop(
         &self,
         world_drop_item_rate: i32,
@@ -31,8 +29,7 @@ impl DropTable for DropTableData {
         npc_id: NpcId,
         zone_id: ZoneId,
         level_difference: i32,
-        character_drop_rate: i32,
-        character_charm: i32,
+        ability_values: &AbilityValues,
     ) -> Option<DroppedItem> {
         let level_difference = level_difference.max(0);
         if level_difference > 10 {
@@ -49,7 +46,7 @@ impl DropTable for DropTableData {
             - rng.gen_range::<i32, _>(1..=100) as f32
             - (level_difference as f32 + 16.0) * 3.5
             - 10.0
-            + character_drop_rate as f32)
+            + ability_values.get_drop_rate() as f32)
             * 0.38) as i32;
 
         if drop_var <= 0 {
@@ -116,23 +113,9 @@ impl DropTable for DropTableData {
                     }
                     0 => {
                         if item.item.item_type != ItemType::Jewellery {
-                            let item_op_rng = rng.gen_range(1..=100);
-                            let item_op = (((npc_level as f32 * 0.4) as i32
-                                + (npc_drop_item_rate - 35) * 4
-                                + 80
-                                - item_op_rng
-                                + character_charm)
-                                * 24
-                                / (item_op_rng + 13))
-                                - 100;
-                            if item_op > 0 {
-                                if npc_level < 230 {
-                                    item.gem = (item_op % (npc_level + 70)) as u16;
-                                } else {
-                                    item.gem = (item_op % 301) as u16;
-                                }
-                                item.is_appraised = item.gem != 0;
-                            }
+                            item.gem =
+                                ability_values.get_drop_gem(npc_level, npc_drop_item_rate, None);
+                            item.is_appraised = item.gem != 0;
                         }
                     }
                     _ => {}
@@ -157,14 +140,8 @@ impl DropTable for DropTableData {
                         | ItemType::Hands
                         | ItemType::Feet
                 ) {
-                    let item_grade_rng = rng.gen_range(1..=100);
-                    let item_grade = ((((npc_drop_item_rate - 5) * 3 + 150
-                        - (npc_level as f32 * 1.5) as i32
-                        - item_grade_rng
-                        + character_charm) as f32
-                        * 0.4)
-                        / (item_grade_rng + 30) as f32) as i32
-                        - 1;
+                    let item_grade =
+                        ability_values.get_drop_grade(npc_level, npc_drop_item_rate, None) as i32;
                     item.grade = item_grade.clamp(0, 3) as u8;
                 }
 
@@ -176,11 +153,17 @@ impl DropTable for DropTableData {
             ItemType::Consumable => StackableItem::new(item_reference, 1).map(Into::into),
             ItemType::Gem | ItemType::Material | ItemType::Quest => {
                 let quantity = (1
-                    + ((npc_level + 10) / 9 + rng.gen_range(1..=20) + character_drop_rate)
+                    + ((npc_level + 10) / 9
+                        + rng.gen_range(1..=20)
+                        + ability_values.get_drop_rate())
                         / (drop_var + 4)) as u32;
                 StackableItem::new(item_reference, quantity.min(10)).map(Into::into)
             }
         }
+    }
+
+    fn lookup_drop(&self, row: usize, column: usize) -> Option<i32> {
+        self.drop_table.get(row * self.columns + column).cloned()
     }
 }
 

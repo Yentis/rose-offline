@@ -91,6 +91,24 @@ impl SkillList {
             .and_then(|page| page.remove_skill(skill_data))
     }
 
+    pub fn find_skill(&self, skill_id: &SkillId) -> Option<SkillSlot> {
+        let mut index: i32 = -1;
+
+        self.pages
+            .iter()
+            .find(|it| {
+                it.skills
+                    .iter()
+                    .enumerate()
+                    .find(|(cur_index, it)| {
+                        index = *cur_index as i32;
+                        it.is_some_and(|it| &it == skill_id)
+                    })
+                    .is_some()
+            })
+            .map(|it| SkillSlot(it.page_type, index as usize))
+    }
+
     pub fn find_skill_exact(&self, skill_data: &SkillData) -> Option<(SkillSlot, SkillId)> {
         self.get_page(skill_data.page)
             .and_then(|page| page.find_skill_exact(skill_data))

@@ -1957,8 +1957,7 @@ pub fn npc_ai_system(
                                             source.npc.id,
                                             source.position.zone_id,
                                             level_difference,
-                                            killer.ability_values.get_drop_rate(),
-                                            killer.ability_values.get_charm(),
+                                            killer.ability_values,
                                         )
                                     {
                                         ItemDropBundle::spawn(

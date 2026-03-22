@@ -1,22 +1,22 @@
 use core::f32;
 use log::error;
 use rand::Rng;
-use rose_data_irose::IroseSkillPageType;
-use std::{num::NonZeroU32, sync::Arc};
-
 use rose_data::{
     AbilityType, AmmoIndex, EquipmentIndex, EquipmentItem, Item, ItemClass, ItemDatabase,
     ItemReference, ItemType, ItemWeaponType, NpcDatabase, NpcId, SkillAddAbility, SkillDamageType,
     SkillData, SkillDatabase, VehiclePartIndex,
 };
+
+use rose_data_irose::IroseSkillPageType;
 use rose_file_readers::QsdEquation;
 use rose_game_common::{
     components::{
         AbilityValues, BasicStatType, BasicStats, CharacterInfo, DamageCategory, DamageType,
         Equipment, EquipmentItemDatabase, ItemSlot, Level, Money, SkillList, StatusEffects,
     },
-    data::{AbilityValueCalculator, Damage, PassiveRecoveryState},
+    data::{AbilityValueCalculator, Damage},
 };
+use std::{num::NonZeroU32, sync::Arc};
 
 const MAX_BASIC_STAT_VALUE: i32 = 300;
 
@@ -897,40 +897,6 @@ impl AbilityValueCalculator for AbilityValuesData {
                         * (200.0 - world_rate as f32)
                         / 180000.0) as i32,
                 )
-            }
-        }
-    }
-
-    fn calculate_passive_recover_hp(
-        &self,
-        ability_values: &AbilityValues,
-        recovery_state: PassiveRecoveryState,
-    ) -> i32 {
-        match recovery_state {
-            PassiveRecoveryState::Normal => {
-                ((ability_values.get_additional_health_recovery() as f32
-                    + (ability_values.get_concentration() as f32 + 40.0) / 6.0)
-                    / 6.0) as i32
-            }
-            PassiveRecoveryState::Sitting => {
-                (ability_values.get_additional_health_recovery() as f32
-                    + ((((ability_values.get_concentration() as f32 + 30.0) / 8.0) * 23.0) / 10.0))
-                    as i32
-            }
-        }
-    }
-
-    fn calculate_passive_recover_mp(
-        &self,
-        ability_values: &AbilityValues,
-        recovery_state: PassiveRecoveryState,
-    ) -> i32 {
-        match recovery_state {
-            PassiveRecoveryState::Normal => 0,
-            PassiveRecoveryState::Sitting => {
-                (ability_values.get_additional_mana_recovery() as f32
-                    + ((((ability_values.get_concentration() as f32 + 20.0) / 10.0) * 20.0) / 7.0))
-                    as i32
             }
         }
     }

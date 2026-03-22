@@ -12,5 +12,6 @@ bitvec = { workspace = true }
 enum-map = { workspace = true }
 log = { workspace = true }
 md5 = { workspace = true }
+rand = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
